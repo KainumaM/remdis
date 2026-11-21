@@ -38,6 +38,8 @@ class ResponseGenerator:
     
         self.in_metadata = False
 
+        self.is_first_token = True
+
         logger.info(f'Call ChatGPT: {query=}')
 
         # ストリーミングリクエストの開始
@@ -45,7 +47,6 @@ class ResponseGenerator:
             model = model_name,
             messages = dialogue_history,
             stream=True,
-            max_tokens=config['ChatGPT']['max_tokens']
         )
     
     # Dialogueのsend_response関数で呼び出され，応答の断片を順次返す
@@ -76,6 +77,11 @@ class ResponseGenerator:
         for chunk in self.stream:
             new_token = chunk.choices[0].delta.content
             if new_token:
+
+                if self.is_first_token:
+                    logger.info('初めのテキストを受信')
+                    self.is_first_token = False
+
                 self.response_fragment += new_token
                 self.full_raw_text += new_token
 

@@ -31,7 +31,7 @@ class Dialogue(RemdisModule):
 
         self.llm = ResponseChatGPT(self.config, system_prompt)
         #ダミーリクエストでwarmup
-        self.llm.warmup()
+        #self.llm.warmup()
 
         # IUおよび応答の処理用バッファ
         self.system_utterance_end_time = 0.0

@@ -197,7 +197,6 @@ class Dialogue(RemdisModule):
         # 生成内容をIUに分割して送信
         conc_response = ''
         is_first_part = True
-        logger.info('初めの応答断片を受信')
         for part in self.llm.response: 
             #logger.info(f'[DEBUG]Received part from LLM stream: {part}') 
             # 表情・動作情報の処理

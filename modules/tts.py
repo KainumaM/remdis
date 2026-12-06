@@ -39,6 +39,36 @@ class TTS(RemdisModule):
         
         self.is_revoked = False
         self._is_running = True
+    def warmup(self):
+        """
+        起動時に1回だけ音声合成を行いwarmupする。
+        """
+        try:
+            if os.path.exists("./logs/tts_ready"):
+                os.remove("./logs/tts_ready")
+
+            text = "こんにちは。"
+
+            # 音声合成
+            if self.engine_name == 'ttslearn':
+                x, sr = self.engine.tts(text)
+            elif self.engine_name == 'openjtalk':
+                x, sr = pyopenjtalk.tts(text, half_tone=-3.0)
+            else:
+                logger.info("TTS warmup failed: unsupported engine.")
+                return
+
+            # ダウンサンプリング
+            x = librosa.resample(x.astype(numpy.float32),
+                                orig_sr=sr,
+                                target_sr=self.rate)
+            with open("./logs/tts_ready", "w") as f:
+                f.write("ready")
+            logger.info("TTS warmup done.")
+
+        except Exception as e:
+            logger.info(f"TTS warmup failed: {e}")
+
 
     def run(self):
         # メッセージ受信スレッド
@@ -154,6 +184,7 @@ class TTS(RemdisModule):
 
 def main():
     tts = TTS()
+    tts.warmup()
     tts.run()
 
 if __name__ == '__main__':

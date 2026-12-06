@@ -31,7 +31,7 @@ class Dialogue(RemdisModule):
 
         self.llm = ResponseChatGPT(self.config, system_prompt)
         #ダミーリクエストでwarmup
-        timeout = 10
+        timeout = 15
         start_time = time.monotonic()
 
         while not os.path.exists("./logs/tts_ready"):

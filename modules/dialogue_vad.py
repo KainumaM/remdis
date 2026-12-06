@@ -31,11 +31,19 @@ class Dialogue(RemdisModule):
 
         self.llm = ResponseChatGPT(self.config, system_prompt)
         #ダミーリクエストでwarmup
+        timeout = 15
+        start_time = time.monotonic()
+
+        while not os.path.exists("./logs/tts_ready"):
+            if time.monotonic() - start_time >= timeout:
+                break
+            time.sleep(0.1)
+
         if os.path.exists("./logs/tts_ready"):
             logger.info("TTS warmup done.")
         else:
-            logger.info("TTS warmup not confirmed.")
-            
+            logger.info("TTS warmup timeout.") 
+
         self.llm.warmup()
 
         # IUおよび応答の処理用バッファ

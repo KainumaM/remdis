@@ -172,13 +172,39 @@ class ResponseChatGPT():
         self.client = openai.OpenAI(
             api_key=config['ChatGPT']['api_key']
         )
+        self.model_name = "gpt-6.2-sol"
 
         # 入力されたユーザ発話に関する情報を保持する変数
         self.user_utterance = ''
         self.response = ''
         self.last_asr_iu_id = ''
         self.asr_time = 0.0
-    
+
+    def warmup(self):
+        """
+        起動時に1回だけ、system promptのみで最小生成を行いモデルをwarmupする。
+        """
+        try:
+            messages = [{"role": "system", "content": self.system_prompt}]
+
+            stream = self.client.responses.create(
+                model=self.model_name,
+                input=messages,
+                stream=True,
+                max_output_tokens=16,
+                store=False
+            )
+
+            # 1チャンクでも受け取ればウォームアップ完了扱い
+            with stream:
+                for event in stream:
+                    if event.type == "response.output_text.delta" and event.delta:
+                        break
+
+            logger.info("LLM warmup done.")
+        except Exception as e:
+            logger.info(f"LLM warmup failed: {e}")
+
     # ChatGPTの呼び出しを開始
     def run(self, asr_timestamp, user_utterance, last_asr_iu_id, parent_llm_buffer):
         self.user_utterance = user_utterance
@@ -195,7 +221,7 @@ class ResponseChatGPT():
             self.dialogue_history,
             user_utterance,
             client=self.client,
-            model_name="gpt-6-luna"
+            model_name=self.model_name
         )
         parent_llm_buffer.put(self)
 

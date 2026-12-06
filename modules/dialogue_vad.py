@@ -1,4 +1,4 @@
-import sys
+import sys, os
 import threading
 import queue
 import time
@@ -31,7 +31,12 @@ class Dialogue(RemdisModule):
 
         self.llm = ResponseChatGPT(self.config, system_prompt)
         #ダミーリクエストでwarmup
-        #self.llm.warmup()
+        if os.path.exists("./logs/tts_ready"):
+            logger.info("TTS warmup done.")
+        else:
+            logger.info("TTS warmup not confirmed.")
+            
+        self.llm.warmup()
 
         # IUおよび応答の処理用バッファ
         self.system_utterance_end_time = 0.0

@@ -64,7 +64,6 @@ class TTS(RemdisModule):
                                 target_sr=self.rate)
             with open("./logs/tts_ready", "w") as f:
                 f.write("ready")
-            logger.info("TTS warmup done.")
 
         except Exception as e:
             logger.info(f"TTS warmup failed: {e}")

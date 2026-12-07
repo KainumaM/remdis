@@ -30,6 +30,14 @@ class Dialogue(RemdisModule):
         system_prompt = load_prompt(assistant_name)
 
         self.llm = ResponseChatGPT(self.config, system_prompt)
+
+        logger.dialogue(
+            "\n" + "=" * 60 + "\n"
+            + f"Model: {self.llm.model_name}\n"
+            + f"Prompt: {assistant_name}\n"
+            + "=" * 60 + "\n"
+        )  
+        
         #ダミーリクエストでwarmup
         timeout = 15
         start_time = time.monotonic()
